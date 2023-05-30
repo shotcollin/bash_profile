@@ -1,31 +1,29 @@
-	# ------------------------------------------------------------
-	# Description:	This file contains bash configuration, aliases, and commands
-	# 				to enhance MacOS Terminal.
+	# -------------------------------------------------------------------------
+	# Description: 	This file contains bash configuration, aliases, and
+	# 				commands to enhance MacOS Terminal.
 
 	# Sections:
 	# 1.	Environment Configuration
-	# 2.	Terminal Configuration (aliases and additional functionality)
+	# 2.	Terminal Configuration
 	# 3.	File and Folder Management
 	# 4.	Searching
 	# 5.	Process Management
 	# 6.	Networking
-	# 7.	System Operations & Information
-	# 8.	Web Development
-	# 9.	Reminders, Notes, & Sources
-
+	# 7.	System Operation and Information
+	# 8.	Additional Aliases and Variables
+	# 9.	Reminders, Notes, Sources
 
 	# =======================================
 	# 1.	ENVIRONMENT CONFIGURATION
 	# ---------------------------------------
-
 	# If not running interactively, don't do anything
 	case $- in
 		*i*);;
 		  *) return;;
 	esac
 
-	# Set color variables to simplify displaying prompt colors
-	# ------------------------------------------------------------
+	# Set terminal color variables to simplify printing color text
+	# -------------------------------------------------------------------------
 	# standard colors
 	BLK='\033[0;30m'; RED='\033[0;31m'; GRN='\033[0;32m'; YLW='\033[0;33m'
 	BLU='\033[0;34m'; MAG='\033[0;35m'; CYN='\033[0;36m'; WHT='\033[0;37m'
@@ -35,8 +33,8 @@
 	# No Color
 	NC='\033[0m'
 
-	# Set prompt
-	# ------------------------------------------------------------
+	# Set prompt, including ridiculous fancy_prompt
+	# -------------------------------------------------------------------------
 	tput init
 	unset fancy_prompt
 	# Avoid UTF-8 characters unless in terminal that supports them
@@ -55,21 +53,27 @@
 	fi
 
 	# Set paths
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	export PATH="/usr/local/sbin:$HOME/bin:$PATH"
+	export PATH="/usr/local/opt/openjdk@8/bin:$PATH"
+	export PATH="/Applications/Gnucash.app/Contents/Resources/bin:$PATH"
+	export PATH="/Applications/Gnucash.app/Contents/MacOS:$PATH"
+	#export PYENV_ROOT="$HOME/.pyenv"
+	#command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
+	#eval "$(pyenv init -)"
 
 	# Set default editor
-	# ------------------------------------------------------------
-	export EDITOR=/usr/bin/nano
-	export VISUAL=/usr/bin/nano
+	# -------------------------------------------------------------------------
+	export EDITOR=/usr/local/bin/nano
+	export VISUAL=/usr/local/bin/nano
 
 	# Set default blocksize for ls, df, du
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	export BLOCKSIZE=1k
 
 	# Add color to terminal
 	# cf. http://osxdaily.com/2012/02/21/add-color-to-the-terminal-in-mac-os-x/
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	export CLICOLOR=1
 	export LSCOLORS=ExFxBxDxCxegedabagacad
 
@@ -77,12 +81,6 @@
 	if [ -x /usr/local/bin/gdircolors ]; then
 		test -r ~/.dircolors && eval "$(gdircolors -b ~/.dircolors)" || eval "$(gdircolors -b)"
 	fi
-
-	# Source additional aliases and environment variables
-	# ------------------------------------------------------------
-	[[ -r "/usr/local/etc/profile.d/bash_completion.sh" ]] && . "/usr/local/etc/profile.d/bash_completion.sh"
-	test -e "${HOME}/.iterm2_shell_integration.bash" && source "${HOME}/.iterm2_shell_integration.bash" || true
-	source ~/.bash_aliases
 
 	# =======================================
 	# 2.	TERMINAL CONFIGURATION
@@ -109,7 +107,6 @@
 	alias ~="cd ~"								# Go $HOME
 	alias c='clear'								# Clear terminal display
 	alias which='type -all'						# Find executables
-	alias path='echo -e ${PATH//:/\\n}'			# Echo all executable Paths
 	alias showoptions='shopt'					# Show_options: display bash options settings
 	alias fix_stty='stty sane'					# Restore terminal settings when screwed up
 	alias cic='set completion-ignore-case On'	# Make tab-completion case-insensitive
@@ -119,15 +116,15 @@
 	alias DT='tee ~/Desktop/terminalOut.txt'	# Pipe content to file on MacOS Desktop
 
 	# Use coreutils gls if available (closer to Linux implementation of ls)
-	# ------------------------------------------------------------
-	if [[ $(which gls) ]]; then 
+	# -------------------------------------------------------------------------
+	if [[ $(which gls) ]]; then
 		alias ls='gls -h --color'
-	else 
+	else
 		alias ls='ls -Gh'
 	fi
-	
+
 	# Default to color for various commands (color for `ls` is set agove)
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias dir='dir --color=auto'
 	alias vdir='vdir --color=auto'
 	alias grep='grep --color=always'
@@ -135,29 +132,36 @@
 	alias egrep='egrep --color=auto'
 
 	# Compensate for typos
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias naon='nano'
 
 	# Customize disk/block device listings
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias dff='df -hT nfs,bindfs,hfs,apfs,exfat,msdos | grep -v timemachine'
 	alias dffl='df -hl'
 	alias lss='lsblk -o name,size,fsavail,fsuse%,fstype,uuid,model,mountpoint'
 
+	# Make git cli less tedious
+	# -------------------------------------------------------------------------
+	#alias gst='git status'
+	alias gcm='git commit -m'
+	#alias
+
 	# Simplify modifying this profile
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias bbbash='nano ~/.bash_profile'
 	alias bsssh='source ~/.bash_profile'
 	alias baaash='nano ~/.bash_aliases'
 
 	# Full Recursive Directory Listing
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias lr='ls -R | grep ":$" | sed -e '\''s/:$//'\'' -e '\''s/[^-][^\/]*\//--/g'\'' -e '\''s/^/   /'\'' -e '\''s/-/|/'\'' | less'
 
-	# Search a command's manpage and display paginated results, with colored search terms and two lines surrounding each hit.
+	# Search a command's manpage and display paginated results, with colored search terms 
+	# and two lines surrounding each hit.
 	# Use:	 	mans <command> <search term (case insensitive)>
 	# Example:	mans mplayer codec
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	mans () {
 		man $1 | grep -iC2 --color=always $2 | less
 	}
@@ -165,11 +169,11 @@
 	# Search for an alias
 	# Use: 		showa <some part of alias name>
 	# Example:	showa mkd
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	showa () { /usr/bin/grep --color=always -i -a1 $@ ~/Library/init/bash/aliases.bash | grep -v '^\s*$' | less -FSRXc ; }
 
 	# =======================================
-	# 3.	FILE AND FOLDER MANAGEMENT
+	# 3.	FILE and FOLDER MANAGEMENT
 	# ---------------------------------------
 
 	zipf () { zip -r "$1".zip "$1" ; }			# Create a ZIP archive of a folder
@@ -179,7 +183,7 @@
 	alias make10mb='mkfile 10m ./10MB.dat'		# Create a 10MB file (all zeros)
 
 	# Change terminal directory to the directory in the frontmost window of MacOS Finder
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	cdf () {
 		currFolderPath=$( /usr/bin/osascript <<EOT
 			tell application "Finder"
@@ -197,7 +201,7 @@ EOT
 	}
 
 	# Extract most known archives
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	extract () {
 		if [ -f $1 ] ; then
 			case $1 in
@@ -229,7 +233,7 @@ EOT
 	ffe () { /usr/bin/find . -name '*'"$@" ; }	# Find file whose name ends with a given string
 
 	# Search for a file using MacOS Spotlight metadata
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	spotlight () { mdfind "kMDItemDisplayName == '$@'wc"; }
 
 	# =======================================
@@ -237,32 +241,32 @@ EOT
 	# ---------------------------------------
 
 	# Get the pid of a process by name
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	# 	Note that the command name can be specified via regex
 	# 	E.g. findPid '/d$/' finds pids of all processes with names ending in 'd'
 	# 	Without the 'sudo' it will only find processes of the current user
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	findPid () { lsof -t -c "$@" ; }
 
 	# Show memory hogs
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias memHogsTop='top -l 1 -o rsize -ncols 20 -n 10'
 	alias memHogsPs='ps wwaxm -o pid,stat,vsize,rss,time,command | head -10'
 
 	# Show CPU hogs
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias cpu_hogs='ps wwaxr -o pid,stat,%cpu,time,command | head -10'
 
 	# Continual 'top' listing (every 3 seconds)
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias topForever='top -l 0 -s 3 -n 70 -o cpu -ncols 30'
 
 	# Recommended 'top' invocation to minimize resources
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias ttop="top -R -F -s 5 -o rsize"
 
 	# List processes owned by current user:
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	my_ps() { ps $@ -u $USER -ro pid,%cpu,%mem,start,time,bsdtime,command | less; }
 
 	# =======================================
@@ -281,7 +285,7 @@ EOT
 	ipInfo () { ipconfig getpacket en"$1"; }			# Get info on connections for enX network interface
 
 	# Display useful host related informaton
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	ii() {
 		echo -e "\nYou are logged on ${CYN}$HOST"
 		echo -e "\nAdditional information:$NC " ; uname -a
@@ -295,52 +299,70 @@ EOT
 	}
 
 	# =======================================
-	# 7.	SYSTEMS OPERATIONS & INFORMATION
+	# 7.	SYSTEMS OPERATION and INFORMATION
 	# ---------------------------------------
 
 	# Recursively delete .DS_Store files
-	# ------------------------------------------------------------
-	alias cleanupDS="find . -type f -name '*.DS_Store' -ls -delete"
+	# -------------------------------------------------------------------------
+	alias cleanupDS_Store="find . -type f -name '*.DS_Store' -ls -delete"
 
 	# Show/hide hidden files in Finder (can also be done with ⌘ + . )
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias finderShowHidden='defaults write com.apple.finder ShowAllFiles TRUE'
 	alias finderHideHidden='defaults write com.apple.finder ShowAllFiles FALSE'
 
 	# Run a screensaver on the Desktop
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	alias screensaverDesktop='/System/Library/Frameworks/ScreenSaver.framework/Resources/ScreenSaverEngine.app/Contents/MacOS/ScreenSaverEngine -background'
 
-	# =======================================
-	# 8.	WEB DEVELOPMENT
-	# ---------------------------------------
-
-	alias apacheEdit='sudo edit /etc/httpd/httpd.conf'		# Edit httpd.conf
-	alias apacheRestart='sudo apachectl graceful'			# Restart Apache
-	alias editHosts='sudo edit /etc/hosts'					# Edit /etc/hosts
-	alias herr='tail /var/log/httpd/error_log'				# Tail HTTP error logs
-	alias apacheLogs="less +F /var/log/apache2/error_log"	# Show Apache error logs
-	httpHeaders () { /usr/bin/curl -I -L $@ ; }				# Get web page headers
-
 	# Download a web page and show info on what took time
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	httpDebug () { /usr/bin/curl $@ -o /dev/null -w \
 	"dns: %{time_namelookup} connect: %{time_connect} pretransfer: %{time_pretransfer} starttransfer: %{time_starttransfer} total: %{time_total}\n" ; }
+
+	# =======================================
+	# 8.	ADDITIONAL ALIASES and VARIABLES
+	# ---------------------------------------
+
+	# Source additional aliases and environment variables
+	# -------------------------------------------------------------------------
+	test -e "${HOME}/.iterm2_shell_integration.bash" && source "${HOME}/.iterm2_shell_integration.bash" || true
+	## seems like brew completion already sources this...
+	[[ -r "/usr/local/etc/profile.d/bash_completion.sh" ]] && . "/usr/local/etc/profile.d/bash_completion.sh"
+
+	## brew completion
+	if type brew &>/dev/null; then
+		HOMEBREW_PREFIX="$(brew --prefix)"
+		if [[ -r "${HOMEBREW_PREFIX}/etc/profile.d/bash_completion.sh" ]]; then
+			source "${HOMEBREW_PREFIX}/etc/profile.d/bash_completion.sh"
+		else
+			for COMPLETION in "${HOMEBREW_PREFIX}/etc/bash_completion.d/"*
+			do
+			[[ -r "${COMPLETION}" ]] && source "${COMPLETION}"
+	    	done
+		fi
+	fi
+
+	# Always source last so any customizations in sourced file(s)
+	# override the ones in this file
+	# -------------------------------------------------------------------------
+	source ~/.bash_aliases
 
 	# =======================================
 	# 9.	REMINDERS, NOTES, SOURCES
 	# ---------------------------------------
 
+
 	# to change the password on an encrypted disk image:
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	# hdiutil chpass /path/to/the/diskimage
 
 	# to mount a read-only disk image as read-write:
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	# hdiutil attach example.dmg -shadow /tmp/example.shadow -noverify
 
 	# to mount a removable drive (of type msdos or hfs)
-	# ------------------------------------------------------------
+	# -------------------------------------------------------------------------
 	# sudo mkdir /Volumes/Foo
 	# ls /dev/disk*	(to find the device to mount)
 	# mount -t msdos /dev/disk1s1 /Volumes/Foo
@@ -354,8 +376,9 @@ EOT
 
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# forked from https://github.com/glhaas/bash_profile
-	# see also (?) https://natelandau.com/my-mac-osx-bash_profile/
+	# (see also https://natelandau.com/my-mac-osx-bash_profile/)
 
 	# sources for some new additions
 	# https://stackoverflow.com/a/21368867/14974911		# PS1 with variable-width prompt
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
