@@ -16,6 +16,9 @@
 	# =======================================
 	# 1.	ENVIRONMENT CONFIGURATION
 	# ---------------------------------------
+	# If not running interactively, don't do anything and return early
+	[[ $- == *i* ]] || return
+
 	# If not running interactively, don't do anything
 	case $- in
 		*i*);;
@@ -46,7 +49,8 @@
 	#  minus 23 (length of string printed on right by `[\D{%F %T}]`). Uses unicode heavy box drawings chars 2501 (━), 250F (┏), and 2517 (┗). 
 	if [ "$fancy_prompt" = yes ]; then
 		PS1="${BLU}$(printf "\\u2501%.0s" $(seq 23 $(tput cols))) ${YLW}[\D{%F %T}]\r${BLU}┏━${GRN} \u @ \h ${BLU}━━ ${CYN}\w \n\[${BLU}\]┗━━\[${YLW}\] =>\\$ \[${NC}\]"
- 		PS2="\[${BLU}\]┗━━\[${YLW}\] =>\\$ \[${NC}\]"
+ 		#PS2="\[${BLU}\]┗━━\[${YLW}\] =>\\$ \[${NC}\]"
+ 		PS2="\[${YLW}\]=>\[${NC}\]"
 	else
 		# Set a prompt without UTF-8 characters in regular xterm
 		PS1="\[${BLU}$(printf "%*s" $(($(tput cols)-22)) "" | sed "s/ /-/g") ${YLW}[\D{%F %T}]\r${GRN}\u@\h${NC}:${MAG}\w ${NC}\]\n\$ "
@@ -58,9 +62,6 @@
 	export PATH="/usr/local/opt/openjdk@8/bin:$PATH"
 	export PATH="/Applications/Gnucash.app/Contents/Resources/bin:$PATH"
 	export PATH="/Applications/Gnucash.app/Contents/MacOS:$PATH"
-	#export PYENV_ROOT="$HOME/.pyenv"
-	#command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-	#eval "$(pyenv init -)"
 
 	# Set default editor
 	# -------------------------------------------------------------------------
@@ -275,10 +276,12 @@ EOT
 
 	alias myip='curl -4 icanhazip.com'					# Show public IP Address
 	alias netCons='lsof -i'								# Show all open TCP/IP sockets
-	alias flushDNS='sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist && 
-		sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist'							# Flush DNS Cache
-	alias fuckappledns='sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist && 
-		sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist'							# Flush DNS Cache
+#	alias flushDNS='sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist &&
+#		sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist'							# Flush DNS Cache
+#	alias fuckappledns='sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist &&
+#		sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist'							# Flush DNS Cache
+	alias flushDNS='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
+	alias fuckappledns='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
 	alias lsock='sudo /usr/sbin/lsof -i -P'				# Display open sockets
 	alias lsockU='sudo /usr/sbin/lsof -nP | grep UDP'	# Display only open UDP sockets
 	alias lsockT='sudo /usr/sbin/lsof -nP | grep TCP'	# Display only open TCP sockets
@@ -304,7 +307,7 @@ EOT
 
 	# Recursively delete .DS_Store files
 	# -------------------------------------------------------------------------
-	alias cleanupDS_Store="find . -type f -name '*.DS_Store' -ls -delete"
+	alias cleanupDS_Store='until [[ ! "$(find . -type f -name *.DS_Store -ls -delete 2>/dev/null)" ]]; do sleep 0.001; done'
 
 	# Show/hide hidden files in Finder (can also be done with ⌘ + . )
 	# -------------------------------------------------------------------------
@@ -324,11 +327,9 @@ EOT
 	# 8.	ADDITIONAL ALIASES and VARIABLES
 	# ---------------------------------------
 
-	# Source additional aliases and environment variables
+	# Activate iTerm2 shell integration and bash shell completion for homebrew
 	# -------------------------------------------------------------------------
 	test -e "${HOME}/.iterm2_shell_integration.bash" && source "${HOME}/.iterm2_shell_integration.bash" || true
-	## seems like brew completion already sources this...
-	[[ -r "/usr/local/etc/profile.d/bash_completion.sh" ]] && . "/usr/local/etc/profile.d/bash_completion.sh"
 
 	## brew completion
 	if type brew &>/dev/null; then
@@ -343,8 +344,8 @@ EOT
 		fi
 	fi
 
-	# Always source last so any customizations in sourced file(s)
-	# override the ones in this file
+	# Source additional aliases and environment variables last to 
+	# override aliases and variables in this file
 	# -------------------------------------------------------------------------
 	source ~/.bash_aliases
 
@@ -381,4 +382,4 @@ EOT
 	# sources for some new additions
 	# https://stackoverflow.com/a/21368867/14974911		# PS1 with variable-width prompt
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+export PATH="/usr/local/opt/qt@5/bin:$PATH"
