@@ -59,7 +59,7 @@
 	# Set paths
 	# -------------------------------------------------------------------------
 	export PATH="/usr/local/sbin:$HOME/bin:$PATH"
-	export PATH="/usr/local/opt/openjdk@8/bin:$PATH"
+	#export PATH="/usr/local/opt/openjdk@8/bin:$PATH"
 	export PATH="/Applications/Gnucash.app/Contents/Resources/bin:$PATH"
 	export PATH="/Applications/Gnucash.app/Contents/MacOS:$PATH"
 
@@ -307,7 +307,9 @@ EOT
 
 	# Recursively delete .DS_Store files
 	# -------------------------------------------------------------------------
-	alias cleanupDS_Store='until [[ ! "$(find . -type f -name *.DS_Store -ls -delete 2>/dev/null)" ]]; do sleep 0.001; done'
+	#alias cleanupDS_Store='until [[ ! "$(find . -type f -name *.DS_Store -ls -delete 2>/dev/null)" ]]; do sleep 0.001; done'
+	alias cleanupDS_Store='until [[ ! "$(find . -type f \( -name "*.DS_Store" -o -name "._*" \) -ls -delete)" ]]; do sleep 0.001; done'
+	#alias cleanupDS_Store='until [[ ! "$(find . -type f \( -name "*.DS_Store" -o -name "._*" \) -ls -delete 2>/dev/null)" ]]; do sleep 0.001; done'
 
 	# Show/hide hidden files in Finder (can also be done with ⌘ + . )
 	# -------------------------------------------------------------------------
@@ -382,4 +384,4 @@ EOT
 	# sources for some new additions
 	# https://stackoverflow.com/a/21368867/14974911		# PS1 with variable-width prompt
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-export PATH="/usr/local/opt/qt@5/bin:$PATH"
+#export PATH="/usr/local/opt/qt@5/bin:$PATH"
